@@ -65,3 +65,18 @@ body[data-page=study] main{max-width:760px;margin-inline:auto;padding-left:264px
 nav b,nav .side,#fold{display:none}nav a,nav button,#moreBtn{display:flex;flex:1;flex-direction:column;gap:2px;font-size:.7rem;padding:6px 0;min-width:0}.folded nav span:not(.ic){display:inline-flex}
 main,.folded main,body[data-page=study] main{margin:0;padding:calc(16px + env(safe-area-inset-top)) 16px 112px}.rates{grid-template-columns:1fr 1fr}}
 .calm #splash{display:none}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#splash{display:none}}
+
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin:16px 0}.panel h2{margin:0 0 12px}
+.panel label{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;margin:0;border-bottom:1px solid var(--line)}
+.panel label select{width:48%;margin:0}.panel label input[type=number]{width:88px;flex:none;text-align:center}.panel label input[type=datetime-local]{width:60%}
+.panel label:has(>input[type=checkbox]:first-child){flex-direction:row-reverse}.panel input[type=checkbox]{flex:none}
+.panel>button{margin:8px 8px 0 0}.panel .card{background:var(--hi);box-shadow:none}
+.stats{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.chart{display:flex;gap:6px;align-items:flex-end}.chart div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-width:0;font-size:.7rem;text-align:center;color:var(--dim)}.chart i{width:100%;max-width:28px;min-height:3px;border-radius:6px;background:var(--blue)}
+.cal{max-width:none;gap:6px}.cal span{background:var(--hi);aspect-ratio:1;display:grid;place-content:center;padding:0}.cal .on{background:var(--blue)}
+main>.row select{flex:1;min-width:130px}
+.card>strong{display:block;margin-bottom:4px}.card .row{gap:8px}
+summary{cursor:pointer;min-height:32px}.menu[open] summary{justify-content:start}
+.drop{display:flex;flex-direction:column;align-items:center;gap:12px;padding:24px;border:2px dashed var(--line);border-radius:20px;text-align:center;margin-bottom:12px}.drop .ic{color:var(--blue)}
+input::file-selector-button{font:inherit;color:var(--text);background:var(--hi);border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin-right:8px}
+.empty{text-align:center;color:var(--dim);padding:32px 16px;border:1px dashed var(--line);border-radius:20px}

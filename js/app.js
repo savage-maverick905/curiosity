@@ -68,7 +68,7 @@ const pages={
    out.replaceChildren(h('p',{textContent:`${fresh.length} to add, ${items.length-fresh.length} duplicates skipped, ${errors.length} errors`}),
     ...errors.map(e=>h('p',{textContent:e})),...fresh.slice(0,100).map(i=>h('div',{className:'card',textContent:`${i.q}\n${i.a}`})),...(fresh.length>100?[h('p',{textContent:`Previewing the first 100 of ${fresh.length}.`})]:[]),
     ...(fresh.length?[btn(`Save ${fresh.length} items`,async()=>{await tx(['collections','items'],'readwrite',g=>{g('collections').put(col);fresh.forEach(i=>g('items').put({...i,id:id(),cid:col.id,created:Date.now(),due:Date.now()}));});location.hash='library';},'go')]:[]));};
-  return [h('h1',{textContent:'Import'}),file,box,h('div',{className:'row'},btn('Preview',preview,'go')),out];
+  return [h('h1',{textContent:'Import'}),h('label',{className:'drop',ondragover:e=>e.preventDefault(),ondrop:async e=>{e.preventDefault();const d=e.dataTransfer.files[0];if(d?.name.endsWith('.txt'))box.value=await d.text();}},icon('import'),'Drop or choose a .txt file, or paste below',file),box,h('div',{className:'row'},btn('Preview',preview,'go')),out];
  },
  async study(items){
   const old=saved();

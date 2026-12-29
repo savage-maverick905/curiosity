@@ -1,3 +1,4 @@
+import {group} from './ui.js';
 import {KEYS,STORES,validate} from './backup.js';
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d;}catch{return d;}};
 const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch{}};
@@ -62,7 +63,7 @@ export function settingsPages({h,btn,tx,all,render,config}){
     async settings(){
       const est=await navigator.storage?.estimate?.(), last=read('curiosityLastBackup',0);
       const p=prefs(), section=t=>h('h2',{textContent:t});
-      return [h('h1',{textContent:'Settings'}),section('Appearance'),
+      return group([h('h1',{textContent:'Settings'}),section('Appearance'),
         select(p.theme,[['dark','Dark'],['light','Light'],['system','System']],v=>pref('theme',v),'Theme'),
         select(p.accent,[['#00adef','Blue'],['#ed6627','Orange'],['#35c48b','Green'],['#b794f6','Purple']],v=>pref('accent',v),'Accent colour'),
         select(p.font,[[14,'Small'],[16,'Default'],[19,'Large']],v=>pref('font',+v),'Text size'),check('motion','Reduce motion'),check('compact','Compact layout'),
@@ -72,7 +73,7 @@ export function settingsPages({h,btn,tx,all,render,config}){
         section('Data'),est?h('p',{textContent:`Using about ${((est.usage||0)/1e6).toFixed(1)} MB.`}):null,
         h('div',{className:'row'},btn('Remove sample',removeSample),btn('Delete review history',async()=>{if(confirm('Delete all review history? Items and schedules stay. This cannot be undone.')){await tx(['logs'],'readwrite',g=>g('logs').clear());render();}}),
           btn('Reset everything',async()=>{if(prompt('This deletes all data and settings. Type RESET to confirm.')!=='RESET')return;await tx(STORES,'readwrite',g=>STORES.forEach(n=>g(n).clear()));[...KEYS,'curiositySession','curiosityLastBackup','curiosityRange'].forEach(k=>localStorage.removeItem(k));applyPrefs();location.hash='home';})),
-        section('About'),installer?btn('Install app',async()=>{await installer.prompt();installer=null;render();}):h('p',{textContent:'To install, use your browser menu: Install app or Add to Home screen.'}),h('p',{className:'dim',textContent:'Curiosity. No account, telemetry or remote AI. Everything runs on this device.'})];
+        section('About'),installer?btn('Install app',async()=>{await installer.prompt();installer=null;render();}):h('p',{textContent:'To install, use your browser menu: Install app or Add to Home screen.'}),h('p',{className:'dim',textContent:'Curiosity. No account, telemetry or remote AI. Everything runs on this device.'})]);
     }
   };
 }

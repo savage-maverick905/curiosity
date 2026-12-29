@@ -15,8 +15,9 @@ export function searchPage({h,btn,all,edit}){
     let timer;
     const box=h('input',{type:'search',ariaLabel:'Search everything',placeholder:'Search questions, answers, hints, collections',oninput:()=>{clearTimeout(timer);timer=setTimeout(draw,150);}});
     const draw=()=>{const found=find(items,cols,box.value);
-      out.replaceChildren(...(box.value.trim()&&!found.length?[h('p',{textContent:'No matches.'})]:found.map(({item,col})=>h('div',{className:'card'},h('strong',{textContent:item.q}),h('div',{textContent:item.a}),h('div',{className:'dim',textContent:col?`${col.subject}, ${col.title}`:''}),btn('Edit',()=>edit(item.cid,item))))),
+      out.replaceChildren(...(!found.length?[h('p',{className:'empty',textContent:box.value.trim()?'No matches. Try fewer or different words.':'Search your questions, answers, hints and collections.'})]:found.map(({item,col})=>h('div',{className:'card'},h('strong',{textContent:item.q}),h('div',{textContent:item.a}),h('div',{className:'dim',textContent:col?`${col.subject}, ${col.title}`:''}),btn('Edit',()=>edit(item.cid,item))))),
         ...(found.length===50?[h('p',{textContent:'Showing the first 50 matches. Add words to narrow the search.'})]:[]));};
+    draw();
     return [h('h1',{textContent:'Search'}),box,out];
   };
 }

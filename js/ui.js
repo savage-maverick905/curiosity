@@ -9,3 +9,7 @@ export function shell(){
   addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault();},{passive:false});
   addEventListener('gesturestart',e=>e.preventDefault());
 }
+const el=(t,c,...k)=>{const e=document.createElement(t);e.className=c;e.append(...k);return e;};
+export function group(nodes){const out=[];let box;for(const n of nodes.flat(Infinity).filter(Boolean)){if(n.tagName==='H2'){box=el('section','panel');out.push(box);}box?box.append(n):out.push(n);}return out;}
+export const tiles=rows=>el('div','stats',...rows.map(([i,label,v])=>el('div','stat',icon(i),el('strong','',String(v)),el('span','',label))));
+export function chart(rows,none){if(!rows.some(r=>r[1]))return el('p','dim',none);const max=Math.max(...rows.map(r=>r[1]));return el('div','chart',...rows.map(([t,n,x=''])=>{const bar=el('i','');bar.style.height=n/max*96+'px';const c=el('div','',el('b','',String(n)),bar,el('span','',t));c.title=`${t}: ${n}${x}`;return c;}));}
