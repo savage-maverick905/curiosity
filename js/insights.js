@@ -1,4 +1,4 @@
-import {isWeak} from './review.js';
+import {isWeak,history} from './review.js';
 export function sessions(logs){
   const m=new Map();
   [...logs].sort((a,b)=>a.at-b.at).forEach(l=>{const k=l.sid??'earlier';if(!m.has(k))m.set(k,[]);m.get(k).push(l);});
@@ -14,11 +14,11 @@ export function streak(logs,now=Date.now()){
 export function insights(items,logs,cols){
   const out=[], by=new Map(items.map(i=>[i.id,i])), live=logs.filter(l=>by.has(l.item));
   const add=(key,title,why,list)=>list.length&&out.push({key,title,why,items:list});
-  const missed=items.filter(i=>{const l=live.filter(x=>x.item===i.id);return l.length>=3&&l.filter(x=>x.rating===1).length>=2;});
+  const missed=items.filter(i=>{const l=history(live,i.id);return l.length>=3&&l.filter(x=>x.rating===1).length>=2;});
   add('missed',`${missed.length} item(s) repeatedly missed`,'Rated Forgot 2 or more times across at least 3 reviews.',missed);
-  const late=items.filter(i=>live.filter(l=>l.item===i.id&&l.delayed&&l.rating===1).length>=2);
+  const late=items.filter(i=>history(live,i.id).filter(l=>l.delayed&&l.rating===1).length>=2);
   add('forget',`${late.length} item(s) forgotten after a delay`,'Forgot 2 or more times when 20+ hours had passed. Extra practice may help.',late);
-  [...new Set(cols.map(c=>c.subject))].forEach(s=>{const mine=items.filter(i=>cols.find(c=>c.id===i.cid)?.subject===s), ids=new Set(mine.map(i=>i.id)), l=live.filter(x=>ids.has(x.item));
+  [...new Set(cols.map(c=>c.subject))].forEach(s=>{const own=new Set(cols.filter(c=>c.subject===s).map(c=>c.id)), mine=items.filter(i=>own.has(i.cid)), ids=new Set(mine.map(i=>i.id)), l=live.filter(x=>ids.has(x.item));
     const acc=Math.round(100*l.filter(x=>x.rating>1).length/l.length);
     if(l.length>=10&&acc<70) add('subject:'+s,`${s}: ${acc}% self-rated recall`,`Based on ${l.length} reviews; flagged below 70%.`,mine.filter(i=>isWeak(i,live)));});
   const pairs={};const mix=(a,b,n)=>{if(by.has(a)&&by.has(b)){const k=[a,b].sort().join('|');pairs[k]=(pairs[k]||0)+n;}};
@@ -26,7 +26,7 @@ export function insights(items,logs,cols){
   items.forEach(i=>Object.entries(i.mixups||{}).forEach(([other,n])=>mix(i.id,other,n)));
   Object.entries(pairs).filter(([,n])=>n>=2).forEach(([k,n])=>{const p=k.split('|').map(x=>by.get(x));add('confused:'+k,`Possibly confused: ${p[0].q} / ${p[1].q}`,`Mixed up ${n} times in typed recall or matching.`,p);});
   const gaps=items.filter(i=>!i.reps);
-  const unproven=items.filter(i=>!i.delayed&&live.filter(l=>l.item===i.id).length>=3);
+  const unproven=items.filter(i=>!i.delayed&&history(live,i.id).length>=3);
   add('nodelay',`${unproven.length} item(s) lack delayed recall evidence`,'Rated at least 3 times, but never recalled 20+ hours later.',unproven);
   add('gaps',`${gaps.length} item(s) never reviewed`,'These have no recall evidence yet.',gaps);
   return out;
@@ -40,7 +40,7 @@ export function filterLogs(logs,items,cols,{from=0,to=Infinity,subject='',cid=''
 export function recommend(items,logs,now=Date.now(),exam=[]){
   return items.map(i=>{const r=[],add=(n,t)=>r.push([n,t]);
     if(i.reps&&i.due<now-DAY) add(40,'overdue'); else if(i.reps&&i.due<=now) add(25,'due');
-    if(logs.some(l=>l.item===i.id&&l.rating===1&&now-l.at<3*DAY)) add(20,'forgotten in the last 3 days');
+    if(history(logs,i.id).some(l=>l.rating===1&&now-l.at<3*DAY)) add(20,'forgotten in the last 3 days');
     if(isWeak(i,logs)) add(15,'weak');
     if(i.lapses) add(Math.min(15,i.lapses*5),`${i.lapses} lapse(s)`);
     if(r.length&&exam.includes(i.cid)) add(10,'in your exam plan');

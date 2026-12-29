@@ -1,5 +1,5 @@
 import {sessions,streak,insights,strength,filterLogs,recommend,duplicates,examTarget,similar,clozeSuggestions,modeAdvice} from './insights.js';
-import {stage,isWeak} from './review.js';
+import {stage,isWeak,history} from './review.js';
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d;}catch{return d;}};
 const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch{}};
 export function progressPages({h,btn,all,render,start,config,addItem}){
@@ -25,7 +25,7 @@ export function progressPages({h,btn,all,render,start,config,addItem}){
         h('div',{className:'row'},btn(plan.size?'Update plan':'Accept plan',()=>savePlan({size:Math.max(1,Math.round(+size.value)||suggested)}),'go'),plan.size?btn('Start plan',()=>start(pool.slice(0,plan.size),'plan')):null,btn('Dismiss for today',()=>savePlan({dismissed:true}))));
       const cloze=clozeSuggestions(items).slice(0,5).map(c=>h('div',{className:'card'},h('strong',{textContent:'Cloze suggestion'}),h('div',{textContent:`${c.q}\nAnswer: ${c.a}`}),btn('Save as new item',async()=>{await addItem(c);render();})));
       const next=recommend(items,logs,Date.now(),read('curiosityExam',{cids:[]}).cids).slice(0,10);
-      const record=i=>`${i.q}: ${logs.filter(l=>l.item===i.id).sort((a,b)=>a.at-b.at).slice(-5).map(l=>['Forgot','Hard','Good','Easy'][l.rating-1]+' '+new Date(l.at).toLocaleDateString()).join(', ')||'no reviews'}`;
+      const record=i=>`${i.q}: ${history(logs,i.id).slice(-5).map(l=>['Forgot','Hard','Good','Easy'][l.rating-1]+' '+new Date(l.at).toLocaleDateString()).join(', ')||'no reviews'}`;
       return [title,h('p',{className:'dim',textContent:logs.length<10?`Not enough review data yet (${logs.length} reviews). Study more for reliable insights.`:`Inferences from ${logs.length} self-rated reviews, computed on this device.`}),
         planCard,
         next.length?h('div',{className:'card'},h('strong',{textContent:'Study next'}),next.map(x=>h('div',{textContent:`${x.item.q} (${x.reasons.join(', ')}). Suggested: ${modeAdvice(x.item,logs)}.`})),btn('Study these',()=>start(next.map(x=>x.item),'recommended'),'go')):null,

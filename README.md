@@ -26,4 +26,4 @@ Shortcuts on Study: Space reveal, 1-4 rate, H hint, Esc pause.
 An update waits until you press Update now.
 
 ## Not built yet
-Default study mode, sound, separate subject management, archive/duplicate/move, grid view, bulk editing, tags and notes, cloze retry and per-blank history, images stored as blobs (they are data URLs), insight date filters, bundled Poppins, reminders, install button.
+Default study mode, sound, separate subject management, archive/duplicate/move, grid view, bulk editing, cloze retry and per-blank history, images stored as blobs (they are data URLs), insight date filters, bundled Poppins, reminders.

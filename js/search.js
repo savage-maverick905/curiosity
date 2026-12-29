@@ -1,4 +1,4 @@
-const FIELDS=['q','a','hint'];
+const FIELDS=['q','a','hint','notes','tags'];
 export function find(items,cols,query,limit=50){
   const words=query.toLowerCase().split(/\s+/).filter(Boolean);
   if(!words.length) return [];

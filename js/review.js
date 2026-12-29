@@ -14,8 +14,18 @@ export function stage(i,c=DEFAULTS){
   if(!requirements(i,c).length) return 'Mastered';
   return (i.delayed||0)>0&&i.interval>=7*DAY?'Retained':'Reinforcing';
 }
+const indexes=new WeakMap();
+export function history(logs,id){
+  let c=indexes.get(logs);
+  if(!c||c.n!==logs.length){
+    c={n:logs.length,map:new Map()};
+    for(const l of logs){if(!c.map.has(l.item))c.map.set(l.item,[]);c.map.get(l.item).push(l);}
+    c.map.forEach(v=>v.sort((a,b)=>a.at-b.at));indexes.set(logs,c);
+  }
+  return c.map.get(id)||[];
+}
 export function isWeak(i,logs){
-  const last=logs.filter(l=>l.item===i.id).sort((a,b)=>a.at-b.at).slice(-weakRule.weakWindow);
+  const last=history(logs,i.id).slice(-weakRule.weakWindow);
   return last.filter(l=>l.rating<3).length>=Math.min(weakRule.weakCount,weakRule.weakWindow);
 }
 export function buildQueue(items,logs,c=DEFAULTS,now=Date.now()){

@@ -10,7 +10,7 @@ export function answerInput(h,btn,it){
     const steps=it.a.split('\n').map(s=>s.replace(/^\s*([-*•]|\d+[.)])\s*/,'').trim()).filter(Boolean);
     let order=shuffle(steps), from=null; const el=h('ol');
     const move=(a,b)=>{if(b<0||b>=order.length)return;order.splice(b,0,...order.splice(a,1));draw();};
-    const draw=()=>el.replaceChildren(...order.map((s,i)=>h('li',{className:'card',draggable:true,ondragstart:e=>{from=i;e.dataTransfer.setData('text',s);},ondragover:e=>e.preventDefault(),ondrop:e=>{e.preventDefault();move(from,i);}},s,' ',btn('Up',()=>move(i,i-1)),btn('Down',()=>move(i,i+1)))));
+    const draw=()=>el.replaceChildren(...order.map((s,i)=>h('li',{className:'card',draggable:true,ondragstart:e=>{from=i;e.dataTransfer.setData('text',s);},ondragover:e=>e.preventDefault(),ondrop:e=>{e.preventDefault();move(from,i);}},s,' ',Object.assign(btn('Up',()=>move(i,i-1)),{ariaLabel:`Move up: ${s}`}),Object.assign(btn('Down',()=>move(i,i+1)),{ariaLabel:`Move down: ${s}`}))));
     draw();
     return {el,check:()=>`${order.filter((s,i)=>s===steps[i]).length} of ${steps.length} steps in the right place.`};
   }
@@ -22,7 +22,7 @@ export function matching(h,btn,items,again,missed){
   const set=pool.filter((x,n)=>pool.findIndex(y=>y.a===x.a)===n).slice(0,5);
   if(set.length<2)return [h('p',{textContent:'Matching needs at least two term or question items with different answers.'})];
   let picked=null,left=set.length,misses=0; const msg=h('p',{ariaLive:'polite',textContent:'Pick a term, then its match.'});
-  const terms=set.map(i=>{const b=btn(i.q,()=>{picked?.b.classList.remove('go');picked={i,b};b.classList.add('go');});return b;});
+  const terms=set.map(i=>{const b=btn(i.q,()=>{picked?.b.classList.remove('go');picked?.b.setAttribute('aria-pressed','false');picked={i,b};b.classList.add('go');b.setAttribute('aria-pressed','true');});return b;});
   const defs=shuffle(set).map(i=>{const b=btn(i.a,()=>{if(!picked){msg.textContent='Pick a term first.';return;}
     if(picked.i!==i){misses++;missed?.(picked.i,i);msg.textContent='Not a match. Try again.';return;}
     b.disabled=picked.b.disabled=true;picked.b.classList.remove('go');picked=null;msg.textContent=--left?'Correct.':`All matched with ${misses} misses.`;});return b;});

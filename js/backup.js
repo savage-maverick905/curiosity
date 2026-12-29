@@ -11,6 +11,6 @@ export function validate(d,existing=[]){
   if(!STORES.every(n=>new Set(d[n].map(r=>r.id)).size===d[n].length)) throw Error('The file repeats a record id');
   const num=x=>x===undefined||Number.isFinite(x);
   if(!d.collections.every(c=>c.subject===undefined||typeof c.subject==='string')) throw Error('A collection has a damaged subject');
-  if(!d.items.every(i=>['due','last','interval','reps','ease'].every(k=>num(i[k]))&&(i.img===undefined||typeof i.img==='string'))) throw Error('An item has damaged schedule or image data');
+  if(!d.items.every(i=>['due','last','interval','reps','ease'].every(k=>num(i[k]))&&(i.img===undefined||typeof i.img==='string')&&(i.notes===undefined||typeof i.notes==='string')&&(i.tags===undefined||Array.isArray(i.tags)&&i.tags.every(t=>typeof t==='string')))) throw Error('An item has damaged schedule or image data');
   return d;
 }

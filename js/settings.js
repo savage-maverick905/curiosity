@@ -11,6 +11,8 @@ export function saveFile(d,name){
   Object.assign(document.createElement('a'),{href:url,download:`${name}-${new Date().toISOString().slice(0,10)}.json`}).click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
+let installer=null;
+globalThis.addEventListener?.('beforeinstallprompt',e=>{e.preventDefault();installer=e;});
 const SAMPLE=[['What does spaced repetition do?','Spreads reviews over increasing intervals'],['What is active recall?','Retrieving an answer from memory before seeing it'],['What does a Forgot rating do?','Brings the item back soon']];
 export function settingsPages({h,btn,tx,all,render,config}){
   const select=(value,opts,change,label)=>{const e=h('select',{ariaLabel:label,onchange:()=>change(e.value)},opts.map(([value,textContent])=>h('option',{value,textContent})));e.value=value;return h('label',{},label,e);};
@@ -70,7 +72,7 @@ export function settingsPages({h,btn,tx,all,render,config}){
         section('Data'),est?h('p',{textContent:`Using about ${((est.usage||0)/1e6).toFixed(1)} MB.`}):null,
         h('div',{className:'row'},btn('Remove sample',removeSample),btn('Delete review history',async()=>{if(confirm('Delete all review history? Items and schedules stay. This cannot be undone.')){await tx(['logs'],'readwrite',g=>g('logs').clear());render();}}),
           btn('Reset everything',async()=>{if(prompt('This deletes all data and settings. Type RESET to confirm.')!=='RESET')return;await tx(STORES,'readwrite',g=>STORES.forEach(n=>g(n).clear()));[...KEYS,'curiositySession','curiosityLastBackup','curiosityRange'].forEach(k=>localStorage.removeItem(k));applyPrefs();location.hash='home';})),
-        section('About'),h('p',{className:'dim',textContent:'Curiosity. No account, telemetry or remote AI. Everything runs on this device.'})];
+        section('About'),installer?btn('Install app',async()=>{await installer.prompt();installer=null;render();}):h('p',{textContent:'To install, use your browser menu: Install app or Add to Home screen.'}),h('p',{className:'dim',textContent:'Curiosity. No account, telemetry or remote AI. Everything runs on this device.'})];
     }
   };
 }

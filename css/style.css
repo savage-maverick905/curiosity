@@ -22,3 +22,4 @@ label{display:block}input[type=checkbox]{width:auto;min-height:0}@media(max-widt
 .update{position:fixed;right:12px;bottom:80px;z-index:5}@media(max-width:400px){nav a{font-size:.7rem;padding:10px 0}}
 input,select,textarea{max-width:100%;min-width:0}
 label{margin:8px 0}label select{margin-left:8px}
+:root[data-theme=light]{--orange:#bc4a0c}@media(prefers-color-scheme:light){:root[data-theme=system]{--orange:#bc4a0c}}main:focus{outline:none}
