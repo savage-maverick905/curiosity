@@ -67,7 +67,7 @@ export function settingsPages({h,btn,tx,all,render,config}){
       const p=prefs(), section=t=>h('h2',{textContent:t});
       return sections(group([h('h1',{textContent:'Settings'}),section('Appearance'),
         select(p.theme,[['dark','Dark'],['light','Light'],['system','System']],v=>pref('theme',v),'Theme'),
-        select(p.style,[['modern','Modern'],['2010s','2010s']],v=>pref('style',v),'Style'),
+        select(p.style,[['modern','Modern'],['2010s','2010s'],['2000s','2000s'],['1990s','1990s'],['1980s','1980s'],['1970s','1970s']],v=>pref('style',v),'Style'),
         select(p.accent,[['#00adef','Blue'],['#ed6627','Orange'],['#35c48b','Green'],['#b794f6','Purple']],v=>pref('accent',v),'Accent colour'),
         select(p.font,[[14,'Small'],[16,'Default'],[19,'Large']],v=>pref('font',+v),'Text size'),check('illustrations','6D illustrations'),check('motion','Reduce motion'),check('compact','Compact layout'),
         section('Study'),check('shortcuts','Keyboard shortcuts'),check('hints','Show hints'),number('goal','Daily goal',1),number('batch','Batch size',1),number('newLimit','New items per day',0),number('minutes','Time limit (min, 0 = off)',0),
@@ -92,7 +92,7 @@ function resetSheet(btn){
       if(stores.length){await tx(stores,'readwrite',g=>stores.forEach(n=>g(n).clear()));localStorage.removeItem('curiositySession');}
       if(on('prefs'))[...KEYS,'curiosityLastBackup','curiosityRange'].forEach(k=>localStorage.removeItem(k));
       if(on('chat'))endChat();
-      if(on('key'))['curiosityGroqKey','curiosityGroqModel'].forEach(k=>localStorage.removeItem(k));
+      if(on('key'))['curiosityGroqKey','curiosityGroqModel','curiosityGeminiKey','curiosityAI','curiosityDraft'].forEach(k=>localStorage.removeItem(k));
       d.close();applyPrefs();location.hash='home';
     }),btn('Cancel',()=>d.close())));
   document.body.append(d);d.showModal();

@@ -13,6 +13,7 @@ const stage=i=>stageOf(i,config());
 import {tx,all} from './db.js';
 import {progressPages} from './progress.js';
 import {answerInput,matching} from './modes.js';
+async function purge(ids){const gone=new Set(ids), logs=await all('logs');await tx(['items','logs'],'readwrite',g=>{ids.forEach(id=>g('items').delete(id));logs.filter(l=>gone.has(l.item)).forEach(l=>g('logs').delete(l.id));});render();}
 const KEY='curiositySession';
 const saved=()=>{try{return JSON.parse(localStorage.getItem(KEY));}catch{return null;}};
 const keep=v=>{try{v?localStorage.setItem(KEY,JSON.stringify(v)):localStorage.removeItem(KEY);}catch{}};
@@ -68,7 +69,10 @@ const pages={
         d.close();keep(null);session=null;render();})),btn('Cancel',()=>d.close()));
       document.body.append(d);d.showModal();}):null,btn('Match',()=>{matchId=c.id;location.hash='match';}),btn('Rename',async()=>{const title=prompt('Collection name',c.title)?.trim();if(!title)return;const subject=prompt('Subject',c.subject)?.trim()||c.subject;await tx(['collections'],'readwrite',g=>g('collections').put({...c,title,subject}));render();}),btn('Export',async()=>{const ids=new Set(mine.map(i=>i.id));saveFile({app:'curiosity',version:2,exported:Date.now(),settings:{},collections:[c],items:mine,logs:(await all('logs')).filter(l=>ids.has(l.item))},'curiosity-collection');}),btn('Delete',async()=>{if(!confirm(`Delete “${c.title}” and its ${mine.length} items?`))return;
       await tx(['collections','items'],'readwrite',g=>{g('collections').delete(c.id);mine.forEach(i=>g('items').delete(i.id));});render();}))),
-    itemList(mine,i=>h('div',{className:'item'},h('span',{textContent:`${i.q} (${stage(i)})`}),btn('Edit',()=>edit(c.id,i)),btn('Remove',async()=>{if(confirm('Remove this item?')){await tx(['items'],'readwrite',g=>g('items').delete(i.id));render();}}))));}))];
+    btn('Delete several',()=>{const boxes=mine.map(()=>h('input',{type:'checkbox'})), d=h('dialog',{className:'sheet',onclose:()=>d.remove()},
+      h('div',{className:'pickbar'},btn('Cancel',()=>d.close()),btn('Select all',()=>boxes.forEach(b=>b.checked=true)),btn('Delete selected',async()=>{const ids=mine.filter((_,n)=>boxes[n].checked).map(i=>i.id);if(ids.length&&confirm(`Permanently delete ${ids.length} questions and their history?`)){d.close();await purge(ids);}},'go')),
+      mine.map((i,n)=>h('label',{className:'pickrow'},boxes[n],h('span',{textContent:i.q}))));document.body.append(d);d.showModal();}),
+    itemList(mine,i=>h('div',{className:'item'},h('span',{textContent:`${i.q} (${stage(i)})`}),btn('Edit',()=>edit(c.id,i)),btn('Delete',async()=>{if(confirm('Permanently delete this question and its history?'))await purge([i.id]);}))));}))];
  },
  async import(){
   const box=h('textarea',{rows:12,ariaLabel:'Study text',placeholder:'TITLE: Basic Electronics\nSUBJECT: Mechatronics\n---\nTYPE: QA\nQ: What is a resistor?\nA: A component that opposes current.'});
