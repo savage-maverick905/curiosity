@@ -28,11 +28,15 @@ export function openRoxanne(about){
     input=el('input',{placeholder:'Message Roxanne',ariaLabel:'Message Roxanne',enterKeyHint:'send',onkeydown:e=>{if(e.key==='Enter')send();}});
     box=el('dialog',{className:'rox',ariaLabel:'Ask Roxanne'},el('div',{className:'rox-bar'},el('b',{textContent:'Roxanne'}),el('button',{textContent:'End chat',onclick:()=>{if(confirm('Erase this chat?'))endChat();}}),el('button',{textContent:'Close',onclick:()=>box.close()})),el('p',{className:'dim about'}),list,el('div',{className:'rox-send'},input,el('button',{className:'go',textContent:'Send',onclick:send})));
     document.body.append(box);
+    const vv=window.visualViewport, fit=()=>{if(!vv)return;box.style.height=vv.height+'px';box.style.top=vv.offsetTop+'px';list.scrollTop=list.scrollHeight;};
+    vv?.addEventListener('resize',fit);vv?.addEventListener('scroll',fit);fit();
   }
   box.querySelector('.about').textContent=topic?'About: '+topic.question:'';
   draw();box.showModal();
 }
-const load=()=>window.SixD?Promise.resolve():engine??=new Promise((ok,no)=>{const s=el('script',{src:SRC,onload:ok,onerror:()=>{engine=null;s.remove();no(new Error('The 6D engine could not load. Check your connection and key.'));}});document.head.append(s);});
+const add=src=>new Promise(done=>{const s=el('script',{src,onload:done,onerror:done});document.head.append(s);});
+// The hosted API first; the bundled copy if it does not deliver the engine.
+const load=()=>engine??=(async()=>{if(!window.SixD)await add(SRC);if(!window.SixD)await add(new URL('../vendor/6d-engine.js',import.meta.url).href);if(!window.SixD){engine=null;throw new Error('The 6D engine could not load.');}})();
 export async function illustrate(x,stage,save){
   await load();
   let code=x.six;
@@ -43,7 +47,7 @@ export async function illustrate(x,stage,save){
   if(!/^\s*<scene[\s>]/.test(code.scene)||/<(script|import)/i.test(code.scene))throw new Error('Groq did not return a usable scene.');
   view?.destroy?.();view=null;
   const host=el('div',{className:'six'});stage.replaceChildren(host,el('p',{className:'dim',textContent:code.caption}));
-  view=await window.SixD.load({container:host,code:code.scene});
+  try{view=await window.SixD.load({container:host,code:code.scene});}catch(e){stage.replaceChildren();throw e;}
   if(!x.six){x.six=code;await save?.(x);}
 }
 addEventListener('hashchange',()=>{view?.destroy?.();view=null;box?.close();});

@@ -55,7 +55,7 @@ progress{appearance:none;width:100%;height:6px;border:0;border-radius:3px;overfl
 body[data-page=study] main{max-width:760px;margin-inline:auto;padding-left:264px;max-width:1024px}
 .question{min-height:200px;display:grid;place-content:center;text-align:center;font-size:1.4rem;font-weight:600;padding:32px}.answer{border-color:var(--blue);animation:in .3s}
 .rates{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.rates[hidden],[hidden]{display:none!important}
-.rates button{font-weight:600;border:0;color:#101114;background:#f87171}.rates button:nth-child(2){background:#ed6627}.rates button:nth-child(3){background:#00adef}.rates button:nth-child(4){background:#4ade80}
+.rates button{font-weight:600;border:0;color:#101114;background:#f87171}.rates button:nth-child(2){background:var(--blue)}.rates button:nth-child(3){background:#00adef}.rates button:nth-child(4){background:#4ade80}
 .badge{display:inline-block;border-radius:99px;background:var(--hi);padding:2px 10px;margin:4px 4px 0 0;font-size:.75rem}.bad{color:#f87171}
 #more{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,480px);max-width:100%;border:1px solid var(--line);border-radius:24px 24px 0 0;background:var(--side);color:var(--text);padding:16px 16px calc(16px + env(safe-area-inset-bottom))}#more[open]{display:grid;grid-template-columns:1fr 1fr;gap:8px;animation:up .25s}#more::backdrop{background:#0009}
 .update{bottom:96px}
@@ -128,3 +128,9 @@ main>*{animation:rise .2s ease-out}@keyframes rise{from{opacity:0;translate:0 8p
 [data-style="2010s"] h1{text-shadow:0 1px #fff8}[data-style="2010s"][data-theme=dark] h1{text-shadow:0 -1px #000}
 [data-style="2010s"] :is(.card,.panel){box-shadow:0 2px 5px #0004;border:1px solid var(--line);border-radius:10px}
 [data-style="2010s"] :is(input,textarea,select){box-shadow:inset 0 2px 4px #0003}
+
+/* one accent everywhere, thin focus ring */
+:root,:root[data-theme]{--orange:var(--blue)!important;accent-color:var(--blue)}
+:focus-visible{outline:1px solid var(--blue);outline-offset:0}
+.rox{position:fixed;inset:0 0 auto;margin:0 auto;height:100dvh;max-height:none;border:0;border-radius:0;padding-top:calc(12px + env(safe-area-inset-top))}
+.rox-send input{flex:1;min-width:0}
