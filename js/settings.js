@@ -1,3 +1,4 @@
+import {aiSettings} from './ai.js';
 import {group} from './ui.js';
 import {KEYS,STORES,validate} from './backup.js';
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d;}catch{return d;}};
@@ -72,8 +73,8 @@ export function settingsPages({h,btn,tx,all,render,config}){
         section('Backup'),h('p',{textContent:'Data lives only in this browser and is not encrypted. Clearing site data erases it. '+(last?'Last export: '+new Date(last).toLocaleDateString():'No export yet.')}),btn('Export backup',download,'go'),h('p',{textContent:'Restore from a file:'}),restorePicker(),
         section('Data'),est?h('p',{textContent:`Using about ${((est.usage||0)/1e6).toFixed(1)} MB.`}):null,
         h('div',{className:'row'},btn('Remove sample',removeSample),btn('Delete review history',async()=>{if(confirm('Delete all review history? Items and schedules stay. This cannot be undone.')){await tx(['logs'],'readwrite',g=>g('logs').clear());render();}}),
-          btn('Reset everything',async()=>{if(prompt('This deletes all data and settings. Type RESET to confirm.')!=='RESET')return;await tx(STORES,'readwrite',g=>STORES.forEach(n=>g(n).clear()));[...KEYS,'curiositySession','curiosityLastBackup','curiosityRange'].forEach(k=>localStorage.removeItem(k));applyPrefs();location.hash='home';})),
-        section('About'),installer?btn('Install app',async()=>{await installer.prompt();installer=null;render();}):h('p',{textContent:'To install, use your browser menu: Install app or Add to Home screen.'}),h('p',{className:'dim',textContent:'Curiosity. No account, telemetry or remote AI. Everything runs on this device.'})]);
+          btn('Reset everything',async()=>{if(prompt('This deletes all data and settings. Type RESET to confirm.')!=='RESET')return;await tx(STORES,'readwrite',g=>STORES.forEach(n=>g(n).clear()));localStorage.removeItem('curiosityGroqKey');[...KEYS,'curiositySession','curiosityLastBackup','curiosityRange'].forEach(k=>localStorage.removeItem(k));applyPrefs();location.hash='home';})),
+        aiSettings(),section('About'),installer?btn('Install app',async()=>{await installer.prompt();installer=null;render();}):h('p',{textContent:'To install, use your browser menu: Install app or Add to Home screen.'}),h('p',{className:'dim',textContent:'Curiosity. No account, telemetry or remote AI. Everything runs on this device.'})]);
     }
   };
 }
