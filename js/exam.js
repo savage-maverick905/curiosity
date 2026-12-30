@@ -1,5 +1,5 @@
 import {all} from './db.js';
-import {pick,chat,shuffle,el,hasKey,explain} from './ai.js';
+import {pick,chat,shuffle,el,hasKey,tutor} from './ai.js';
 let run=null, note='';
 const redraw=()=>dispatchEvent(new HashChangeEvent('hashchange'));
 const btn=(textContent,onclick,className='')=>el('button',{textContent,onclick,className});
@@ -35,8 +35,14 @@ export async function examPage(){
   if(!run.done&&Date.now()>=run.end)run.done=run.end;
   if(run.done){
     const right=run.qs.filter(x=>x.got===x.a).length, s=Math.round((run.done-run.start)/1000);
-    return [el('h1',{textContent:`${Math.round(100*right/run.qs.length)}%`}),el('p',{textContent:`${right} of ${run.qs.length} correct in ${s/60|0}m ${s%60}s. ${note}`}),btn('New exam',()=>{run=null;redraw();},'go'),
-      ...run.qs.map((x,i)=>el('div',{className:'card'},el('strong',{textContent:`${i+1}. ${x.q}`}),el('p',{className:x.got===x.a?'good':'bad',textContent:x.got==null?'Not answered':`Your answer: ${x.got}`}),el('p',{textContent:`Correct: ${x.a}`}),explain(x.a,x.opts,x.why,x.whyNot)))];
+    if(run.rev!=null){
+      const x=run.qs[run.rev], move=n=>{run.rev=n;redraw();scrollTo(0,0);};
+      return [el('header',{},el('h2',{textContent:`Review: ${run.rev+1}/${run.qs.length}`}),el('b',{className:x.got===x.a?'good':'bad',textContent:x.got===x.a?'Correct':x.got==null?'Skipped':'Wrong'})),
+        el('progress',{max:run.qs.length,value:run.rev+1}),el('div',{className:'card question',textContent:x.q}),
+        el('div',{className:'choices'},x.opts.map(o=>btn(o,null,o===x.a?'right':o===x.got?'wrong':''))),tutor(x),
+        el('div',{className:'row'},run.rev?btn('Previous',()=>move(run.rev-1)):null,run.rev<run.qs.length-1?btn('Next',()=>move(run.rev+1),'go'):btn('Done',()=>move(null),'go'))];
+    }
+    return [el('h1',{textContent:`${Math.round(100*right/run.qs.length)}%`}),el('p',{textContent:`${right} of ${run.qs.length} correct in ${s/60|0}m ${s%60}s. ${note}`}),el('div',{className:'row'},btn('Review answers',()=>{run.rev=0;redraw();},'go'),btn('New exam',()=>{run=null;redraw();}))];
   }
   const x=run.qs[run.at], clock=el('b',{className:'clock'});
   const tick=()=>{const s=Math.max(0,Math.ceil((run.end-Date.now())/1000));clock.textContent=`${s/60|0}:${String(s%60).padStart(2,'0')}`;};

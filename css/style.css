@@ -99,3 +99,10 @@ input::file-selector-button{font:inherit;color:var(--text);background:var(--hi);
 .explain{background:var(--hi);border-radius:14px;padding:4px 14px;margin:8px 0;font-size:.92rem;text-align:left}
 .choices .chosen{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 22%,transparent)}.clock{font-size:1.5rem;color:var(--orange);font-variant-numeric:tabular-nums}
 .good{color:#4ade80}main>select{width:100%}.swift{background:linear-gradient(140deg,color-mix(in srgb,var(--orange) 20%,var(--card)),var(--card) 70%)}.seg span{padding:10px 2px}
+
+main :not(.list)>a:not([class]),a.back,button.back{display:inline-block;padding:10px 16px;border:1px solid var(--line);border-radius:12px;background:var(--hi);color:var(--text);text-decoration:none;font-weight:600}
+body{background:radial-gradient(70% 45% at 85% 0,color-mix(in srgb,var(--blue) 13%,transparent),transparent) fixed,var(--bg)}
+.go{box-shadow:0 6px 20px color-mix(in srgb,var(--blue) 35%,transparent)}
+.question{border-color:color-mix(in srgb,var(--blue) 45%,var(--line));background:linear-gradient(160deg,color-mix(in srgb,var(--blue) 14%,var(--card)),var(--card) 60%)}
+.flash{display:block;width:100%;min-height:280px;padding:28px;border-radius:24px;font-size:1.3rem;font-weight:600;white-space:pre-wrap;background:linear-gradient(160deg,color-mix(in srgb,var(--blue) 18%,var(--card)),var(--card) 65%)}
+.flash.back-side{font-size:1.05rem;font-weight:400;background:linear-gradient(160deg,color-mix(in srgb,var(--orange) 18%,var(--card)),var(--card) 65%)}

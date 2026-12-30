@@ -1,5 +1,6 @@
 import {examPage} from './exam.js';
-import {aiPage,aiSettings,shuffle,explainItem} from './ai.js';
+import {cardsPage,curve} from './cards.js';
+import {aiPage,aiSettings,shuffle,explainItem,tutor} from './ai.js';
 import {icon,shell} from './ui.js';
 import {insights,streak} from './insights.js';
 import {schedule,parse} from './core.js';
@@ -30,6 +31,7 @@ function itemList(mine,row){
 }
 const pages={
  tests:examPage,
+ cards:cardsPage,
  ai:aiPage,
  async home(items){
   const logs=await all('logs'), cfg=config(), cols=await all('collections');
@@ -47,6 +49,7 @@ const pages={
      btn(saved()?'Continue studying':'Start studying',()=>saved()?location.hash='study':study(null),'go'))),
    h('div',{className:'stats'},stat('due',`Due (${plan.overdue} overdue)`,plan.due.length),stat('new','New today',plan.fresh.length),stat('weak','Weak memories',items.filter(i=>isWeak(i,logs)).length),stat('streak','Day streak',streak(logs)),stat('progress','Self-rated recall',logs.length?Math.round(100*logs.filter(l=>l.rating>1).length/logs.length)+'%':'–'),stat('star','Mastered',items.filter(i=>stage(i)==='Mastered').length)),
    h('div',{className:'quicks'},quick('study','Review now',()=>study(null)),quick('import','Import material',()=>location.hash='import'),quick('exam','Exam Rush',()=>location.hash='exam'),quick('lock','Memory Lock',()=>location.hash='lock')),
+   curve(logs),
    h('section',{className:'card'},h('h2',{textContent:'Intelligence insights'}),h('p',{className:'dim',textContent:'Calculated on this device from your reviews, not AI-generated.'}),tips?.length?tips.map(t=>h('p',{textContent:t.title})):h('p',{textContent:tips?'No insights yet. Add material and study.':'Intelligence is turned off.'}),h('a',{href:'#insights',textContent:'Open Intelligence'}))];
  },
  async library(items){
@@ -107,9 +110,10 @@ const pages={
   const reveal=btn('Reveal answer',()=>{
     const flat=x=>(x||'').trim().toLowerCase(), said=flat(input.el.value);
     if(said&&said!==flat(it.a))confused=items.find(i=>i.id!==it.id&&i.cid===it.cid&&flat(i.a)===said)?.id;answer.hidden=rates.hidden=false;reveal.hidden=true;
-    result.textContent=input.check();rates.querySelector('button').focus();},'go');
+    result.textContent=input.check();
+    if(!it.ai){const ok=said===flat(it.a);answer.after(tutor({q:it.q,a:it.a,opts:said&&!ok?[it.a,said]:[it.a],got:said&&!ok?said:null}));}rates.querySelector('button').focus();},'go');
   let opts=[];
-  const choices=it.ai?h('div',{className:'choices'},(opts=shuffle([it.a,...shuffle(it.ai.wrong.filter(w=>w!==it.a)).slice(0,3)])).map(t=>btn(t,e=>{if(!answer.hidden)return;e.currentTarget.classList.add(t===it.a?'right':'wrong');reveal.click();result.textContent=t===it.a?'Correct':'Not quite';[...choices.children].find(b=>b.textContent===it.a).classList.add('right');choices.append(explainItem(it,opts));}))):null;
+  const choices=it.ai?h('div',{className:'choices'},(opts=shuffle([it.a,...shuffle(it.ai.wrong.filter(w=>w!==it.a)).slice(0,3)])).map(t=>btn(t,e=>{if(!answer.hidden)return;e.currentTarget.classList.add(t===it.a?'right':'wrong');reveal.click();result.textContent=t===it.a?'Correct':'Not quite';[...choices.children].find(b=>b.textContent===it.a).classList.add('right');choices.append(explainItem(it,opts,t));}))):null;
   if(it.ai)input.el.hidden=true;
   return [h('p',{className:'dim',textContent:`${col?.title||'Study'}: ${session.queue.length} left`}),h('progress',{value:session.n,max:session.n+session.queue.length,ariaLabel:'Session progress'}),h('div',{className:'card question',textContent:it.ai&&it.ai.q[0]===it.q?shuffle(it.ai.q)[0]:it.q}),choices,
    it.img?.startsWith('data:image/')?h('img',{src:it.img,alt:'Image for this question, select to zoom',className:'pic',tabIndex:0,onclick:e=>e.target.classList.toggle('zoom'),onkeydown:e=>{if(e.key==='Enter')e.target.classList.toggle('zoom');}}):null,
