@@ -1,4 +1,5 @@
-import {aiPage,aiSettings,shuffle} from './ai.js';
+import {examPage} from './exam.js';
+import {aiPage,aiSettings,shuffle,explainItem} from './ai.js';
 import {icon,shell} from './ui.js';
 import {insights,streak} from './insights.js';
 import {schedule,parse} from './core.js';
@@ -28,6 +29,7 @@ function itemList(mine,row){
   return h('details',{ontoggle:()=>{if(!shown)add();}},h('summary',{textContent:'Items'}),body,more);
 }
 const pages={
+ tests:examPage,
  ai:aiPage,
  async home(items){
   const logs=await all('logs'), cfg=config(), cols=await all('collections');
@@ -106,7 +108,8 @@ const pages={
     const flat=x=>(x||'').trim().toLowerCase(), said=flat(input.el.value);
     if(said&&said!==flat(it.a))confused=items.find(i=>i.id!==it.id&&i.cid===it.cid&&flat(i.a)===said)?.id;answer.hidden=rates.hidden=false;reveal.hidden=true;
     result.textContent=input.check();rates.querySelector('button').focus();},'go');
-  const choices=it.ai?h('div',{className:'choices'},shuffle([it.a,...shuffle(it.ai.wrong.filter(w=>w!==it.a)).slice(0,3)]).map(t=>btn(t,e=>{if(!answer.hidden)return;e.currentTarget.classList.add(t===it.a?'right':'wrong');reveal.click();result.textContent=t===it.a?'Correct':'Not quite';[...choices.children].find(b=>b.textContent===it.a).classList.add('right');}))):null;
+  let opts=[];
+  const choices=it.ai?h('div',{className:'choices'},(opts=shuffle([it.a,...shuffle(it.ai.wrong.filter(w=>w!==it.a)).slice(0,3)])).map(t=>btn(t,e=>{if(!answer.hidden)return;e.currentTarget.classList.add(t===it.a?'right':'wrong');reveal.click();result.textContent=t===it.a?'Correct':'Not quite';[...choices.children].find(b=>b.textContent===it.a).classList.add('right');choices.append(explainItem(it,opts));}))):null;
   if(it.ai)input.el.hidden=true;
   return [h('p',{className:'dim',textContent:`${col?.title||'Study'}: ${session.queue.length} left`}),h('progress',{value:session.n,max:session.n+session.queue.length,ariaLabel:'Session progress'}),h('div',{className:'card question',textContent:it.ai&&it.ai.q[0]===it.q?shuffle(it.ai.q)[0]:it.q}),choices,
    it.img?.startsWith('data:image/')?h('img',{src:it.img,alt:'Image for this question, select to zoom',className:'pic',tabIndex:0,onclick:e=>e.target.classList.toggle('zoom'),onkeydown:e=>{if(e.key==='Enter')e.target.classList.toggle('zoom');}}):null,

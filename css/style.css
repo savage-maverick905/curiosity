@@ -96,3 +96,6 @@ input::file-selector-button{font:inherit;color:var(--text);background:var(--hi);
 .seg input{position:absolute;opacity:0}.seg span{display:block;text-align:center;padding:10px;border-radius:12px;font-weight:600}.seg input:checked+span{background:var(--blue);color:#101114}.seg input:focus-visible+span{outline:2px solid var(--text)}
 .panel>button.go{width:100%;margin:0;padding:14px}
 .sheet{width:min(92%,420px);max-height:80vh;overflow-y:auto;background:var(--side);color:var(--text);border:1px solid var(--line);border-radius:24px;padding:20px}.sheet::backdrop{background:#000a}.sheet button{display:block;width:100%;margin:8px 0}
+.explain{background:var(--hi);border-radius:14px;padding:4px 14px;margin:8px 0;font-size:.92rem;text-align:left}
+.choices .chosen{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 22%,transparent)}.clock{font-size:1.5rem;color:var(--orange);font-variant-numeric:tabular-nums}
+.good{color:#4ade80}main>select{width:100%}.swift{background:linear-gradient(140deg,color-mix(in srgb,var(--orange) 20%,var(--card)),var(--card) 70%)}.seg span{padding:10px 2px}
