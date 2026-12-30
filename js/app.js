@@ -54,7 +54,13 @@ const pages={
   return [h('h1',{textContent:'Library'}),search,h('div',{className:'row'},name,btn('Create collection',async()=>{const title=name.value.trim();if(!title)return name.focus();await tx(['collections'],'readwrite',g=>g('collections').put({id:id(),title,subject:'General'}));render();})),cols.length?null:h('p',{textContent:'No collections yet. Create one or import text.'}),
    h('div',{className:'grid'},cols.map(c=>{const mine=items.filter(i=>i.cid===c.id);return h('div',{className:'card'},h('strong',{textContent:c.title}),h('div',{className:'dim',textContent:`${c.subject}, ${mine.length} items`}),
     h('progress',{max:mine.length||1,value:mine.filter(i=>stage(i)==='Mastered').length,ariaLabel:'Mastery'}),h('div',{className:'dim',textContent:`${mine.filter(i=>i.reps&&i.due<=Date.now()).length} due for review`}),
-    h('div',{className:'row'},btn('Study',()=>study(c.id),'go'),btn('Add item',()=>edit(c.id)),h('details',{className:'menu'},h('summary',{ariaLabel:'More actions',title:'More actions'},icon('dots')),btn('Match',()=>{matchId=c.id;location.hash='match';}),btn('Add item',()=>edit(c.id)),btn('Rename',async()=>{const title=prompt('Collection name',c.title)?.trim();if(!title)return;const subject=prompt('Subject',c.subject)?.trim()||c.subject;await tx(['collections'],'readwrite',g=>g('collections').put({...c,title,subject}));render();}),btn('Export',async()=>{const ids=new Set(mine.map(i=>i.id));saveFile({app:'curiosity',version:2,exported:Date.now(),settings:{},collections:[c],items:mine,logs:(await all('logs')).filter(l=>ids.has(l.item))},'curiosity-collection');}),btn('Delete',async()=>{if(!confirm(`Delete “${c.title}” and its ${mine.length} items?`))return;
+    h('div',{className:'row'},btn('Study',()=>study(c.id),'go'),btn('Add item',()=>edit(c.id)),h('details',{className:'menu'},h('summary',{ariaLabel:'More actions',title:'More actions'},icon('dots')),cols.length>1?btn('Move into another course',()=>{
+      const d=h('dialog',{className:'sheet',onclose:()=>d.remove()});
+      d.append(h('h2',{textContent:`Move “${c.title}” into`}),...cols.filter(x=>x.id!==c.id).map(x=>btn(x.title,async()=>{
+        const items=await all('items'), logs=await all('logs');
+        await tx(['collections','items','logs'],'readwrite',g=>{items.filter(i=>i.cid===c.id).forEach(i=>g('items').put({...i,cid:x.id}));logs.filter(l=>l.cid===c.id).forEach(l=>g('logs').put({...l,cid:x.id}));g('collections').delete(c.id);});
+        d.close();keep(null);session=null;render();})),btn('Cancel',()=>d.close()));
+      document.body.append(d);d.showModal();}):null,btn('Match',()=>{matchId=c.id;location.hash='match';}),btn('Add item',()=>edit(c.id)),btn('Rename',async()=>{const title=prompt('Collection name',c.title)?.trim();if(!title)return;const subject=prompt('Subject',c.subject)?.trim()||c.subject;await tx(['collections'],'readwrite',g=>g('collections').put({...c,title,subject}));render();}),btn('Export',async()=>{const ids=new Set(mine.map(i=>i.id));saveFile({app:'curiosity',version:2,exported:Date.now(),settings:{},collections:[c],items:mine,logs:(await all('logs')).filter(l=>ids.has(l.item))},'curiosity-collection');}),btn('Delete',async()=>{if(!confirm(`Delete “${c.title}” and its ${mine.length} items?`))return;
       await tx(['collections','items'],'readwrite',g=>{g('collections').delete(c.id);mine.forEach(i=>g('items').delete(i.id));});render();}))),
     itemList(mine,i=>h('div',{className:'row'},h('span',{textContent:`${i.q} (${stage(i)})`}),btn('Edit',()=>edit(c.id,i)),btn('Remove',async()=>{if(confirm('Remove this item?')){await tx(['items'],'readwrite',g=>g('items').delete(i.id));render();}}))));}))];
  },
@@ -150,7 +156,7 @@ let latest=0;
 async function render(){
  const mine=++latest;
  const {weakCount,weakWindow}=config();Object.assign(weakRule,{weakCount,weakWindow});
- const page=pages[location.hash.slice(1)]?location.hash.slice(1):'home';
+ const route=location.hash.slice(1).split('/')[0], page=pages[route]?route:'home';
  document.body.dataset.page=page;
  document.querySelectorAll('nav a,#more a').forEach(a=>a.hash==='#'+page?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
  try{const out=(await pages[page](await all('items'))).flat(Infinity).filter(Boolean);if(mine===latest){view.replaceChildren(...out);if(document.activeElement===document.body)view.focus({preventScroll:true});}}

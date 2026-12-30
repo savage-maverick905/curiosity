@@ -13,3 +13,9 @@ const el=(t,c,...k)=>{const e=document.createElement(t);e.className=c;e.append(.
 export function group(nodes){const out=[];let box;for(const n of nodes.flat(Infinity).filter(Boolean)){if(n.tagName==='H2'){box=el('section','panel');out.push(box);}box?box.append(n):out.push(n);}return out;}
 export const tiles=rows=>el('div','stats',...rows.map(([i,label,v])=>el('div','stat',icon(i),el('strong','',String(v)),el('span','',label))));
 export function chart(rows,none){if(!rows.some(r=>r[1]))return el('p','dim',none);const max=Math.max(...rows.map(r=>r[1]));return el('div','chart',...rows.map(([t,n,x=''])=>{const bar=el('i','');bar.style.height=n/max*96+'px';const c=el('div','',el('b','',String(n)),bar,el('span','',t));c.title=`${t}: ${n}${x}`;return c;}));}
+const ABOUT={Appearance:['star','Theme, colour, text size'],Study:['study','Goals, batch size, hints'],Memory:['insights','Review intervals and mastery'],Backup:['import','Export and restore'],Data:['library','Storage and reset'],'AI (Groq)':['exam','API key and model'],About:['home','Install and version']};
+export function sections(nodes){
+  const panels=nodes.filter(n=>n.className==='panel'), slug=p=>p.querySelector('h2').textContent.toLowerCase().replace(/\W+/g,''), open=panels.find(p=>slug(p)===location.hash.split('/')[1]);
+  if(open){const h=open.querySelector('h2');return [el('a','back','‹ Settings'),el('h1','',h.textContent),open].map((n,i)=>{if(!i)n.href='#settings';if(i===2)h.remove();return n;});}
+  return [...nodes.filter(n=>n.className!=='panel'),el('div','list',...panels.map(p=>{const t=p.querySelector('h2').textContent,[i,d]=ABOUT[t]||['settings',''];const a=el('a','',icon(i),el('span','',el('b','',t),el('small','',d)),el('em','','›'));a.href='#settings/'+slug(p);return a;}))];
+}

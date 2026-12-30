@@ -1,5 +1,5 @@
 import {aiSettings} from './ai.js';
-import {group} from './ui.js';
+import {group,sections} from './ui.js';
 import {KEYS,STORES,validate} from './backup.js';
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d;}catch{return d;}};
 const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch{}};
@@ -64,17 +64,17 @@ export function settingsPages({h,btn,tx,all,render,config}){
     async settings(){
       const est=await navigator.storage?.estimate?.(), last=read('curiosityLastBackup',0);
       const p=prefs(), section=t=>h('h2',{textContent:t});
-      return group([h('h1',{textContent:'Settings'}),section('Appearance'),
+      return sections(group([h('h1',{textContent:'Settings'}),section('Appearance'),
         select(p.theme,[['dark','Dark'],['light','Light'],['system','System']],v=>pref('theme',v),'Theme'),
         select(p.accent,[['#00adef','Blue'],['#ed6627','Orange'],['#35c48b','Green'],['#b794f6','Purple']],v=>pref('accent',v),'Accent colour'),
         select(p.font,[[14,'Small'],[16,'Default'],[19,'Large']],v=>pref('font',+v),'Text size'),check('motion','Reduce motion'),check('compact','Compact layout'),
-        section('Study'),check('shortcuts','Keyboard shortcuts'),check('hints','Show hints'),number('goal','Daily goal',1),number('batch','Batch size',1),number('newLimit','New items per day',0),number('minutes','Daily time limit in minutes (0 = none; overdue items stay available)',0),
+        section('Study'),check('shortcuts','Keyboard shortcuts'),check('hints','Show hints'),number('goal','Daily goal',1),number('batch','Batch size',1),number('newLimit','New items per day',0),number('minutes','Time limit (min, 0 = off)',0),
         section('Memory'),number('forgotMin','First Forgot interval (minutes)',1),number('hardMin','First Hard interval (minutes)',1),number('goodDays','First Good interval (days)',1),number('easyDays','First Easy interval (days)',1),number('sessions','Sessions to master',2),number('delayed','Delayed recalls to master',1),number('days','Mastery interval (days)',1),number('weakCount','Weak after this many Forgot/Hard',1),number('weakWindow','within this many recent ratings',1),
         section('Backup'),h('p',{textContent:'Data lives only in this browser and is not encrypted. Clearing site data erases it. '+(last?'Last export: '+new Date(last).toLocaleDateString():'No export yet.')}),btn('Export backup',download,'go'),h('p',{textContent:'Restore from a file:'}),restorePicker(),
         section('Data'),est?h('p',{textContent:`Using about ${((est.usage||0)/1e6).toFixed(1)} MB.`}):null,
         h('div',{className:'row'},btn('Remove sample',removeSample),btn('Delete review history',async()=>{if(confirm('Delete all review history? Items and schedules stay. This cannot be undone.')){await tx(['logs'],'readwrite',g=>g('logs').clear());render();}}),
           btn('Reset everything',async()=>{if(prompt('This deletes all data and settings. Type RESET to confirm.')!=='RESET')return;await tx(STORES,'readwrite',g=>STORES.forEach(n=>g(n).clear()));localStorage.removeItem('curiosityGroqKey');[...KEYS,'curiositySession','curiosityLastBackup','curiosityRange'].forEach(k=>localStorage.removeItem(k));applyPrefs();location.hash='home';})),
-        aiSettings(),section('About'),installer?btn('Install app',async()=>{await installer.prompt();installer=null;render();}):h('p',{textContent:'To install, use your browser menu: Install app or Add to Home screen.'}),h('p',{className:'dim',textContent:'Curiosity. No account, telemetry or remote AI. Everything runs on this device.'})]);
+        aiSettings(),section('About'),installer?btn('Install app',async()=>{await installer.prompt();installer=null;render();}):h('p',{textContent:'To install, use your browser menu: Install app or Add to Home screen.'}),h('p',{className:'dim',textContent:'Curiosity. No account, telemetry or remote AI. Everything runs on this device.'})]));
     }
   };
 }

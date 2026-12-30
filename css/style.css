@@ -82,3 +82,17 @@ input::file-selector-button{font:inherit;color:var(--text);background:var(--hi);
 .empty{text-align:center;color:var(--dim);padding:32px 16px;border:1px dashed var(--line);border-radius:20px}
 .choices{display:grid;gap:8px;margin:12px 0}.choices button{text-align:left;padding:14px 16px;margin:0}.choices .right{border-color:#4ade80;background:#4ade8033}.choices .wrong{border-color:#f87171;background:#f8717133}
 .panel>input,.panel>select{width:100%;margin:0 0 8px}.drop input{max-width:100%}
+
+.list{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;margin-top:16px}
+.list a{display:flex;align-items:center;gap:14px;padding:14px 16px;color:var(--text);text-decoration:none;border-bottom:1px solid var(--line)}.list a:last-child{border:0}.list a:active{background:var(--hi)}
+.list a>.ic{width:40px;height:40px;border-radius:12px;justify-content:center;align-items:center;color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,transparent)}
+.list a>span:nth-child(2){flex:1;display:flex;flex-direction:column}.list b{font-weight:600}.list small{color:var(--dim)}.list em{font-style:normal;color:var(--dim);font-size:1.4rem}
+.back{display:inline-block;padding:8px 0;text-decoration:none}
+.panel label:last-of-type{border-bottom:0}
+.drop.pick{position:relative;background:linear-gradient(160deg,color-mix(in srgb,var(--blue) 12%,transparent),transparent);overflow-wrap:anywhere;min-height:0;border-bottom:2px dashed var(--line)}
+.panel label.drop.pick{flex-direction:column;justify-content:center;gap:8px;padding:28px 16px}.drop.pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.drop.pick>.ic svg{width:36px;height:36px}
+.seg{display:flex;gap:4px;padding:4px;background:var(--bg);border-radius:16px;margin-bottom:16px}.panel .seg label{flex:1;display:block;min-height:0;border:0;position:relative}
+.seg input{position:absolute;opacity:0}.seg span{display:block;text-align:center;padding:10px;border-radius:12px;font-weight:600}.seg input:checked+span{background:var(--blue);color:#101114}.seg input:focus-visible+span{outline:2px solid var(--text)}
+.panel>button.go{width:100%;margin:0;padding:14px}
+.sheet{width:min(92%,420px);max-height:80vh;overflow-y:auto;background:var(--side);color:var(--text);border:1px solid var(--line);border-radius:24px;padding:20px}.sheet::backdrop{background:#000a}.sheet button{display:block;width:100%;margin:8px 0}
