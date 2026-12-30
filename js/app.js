@@ -55,7 +55,7 @@ const pages={
  },
  async library(items){
   const cols=await all('collections');
-  const search=h('input',{type:'search',placeholder:'Filter collections (use Search for items)',ariaLabel:'Filter collections',oninput:()=>{const q=search.value.toLowerCase();view.querySelectorAll('.card').forEach(c=>c.hidden=!c.textContent.toLowerCase().includes(q));}});
+  const search=h('input',{type:'search',placeholder:'Filter collections',ariaLabel:'Filter collections',oninput:()=>{const q=search.value.toLowerCase();view.querySelectorAll('.card').forEach(c=>c.hidden=!c.textContent.toLowerCase().includes(q));}});
   const name=h('input',{placeholder:'New collection name',ariaLabel:'New collection name'});
   return [h('h1',{textContent:'Library'}),search,h('div',{className:'row'},name,btn('Create collection',async()=>{const title=name.value.trim();if(!title)return name.focus();await tx(['collections'],'readwrite',g=>g('collections').put({id:id(),title,subject:'General'}));render();})),cols.length?null:h('p',{textContent:'No collections yet. Create one or import text.'}),
    h('div',{className:'grid'},cols.map(c=>{const mine=items.filter(i=>i.cid===c.id);return h('div',{className:'card'},h('strong',{textContent:c.title}),h('div',{className:'dim',textContent:`${c.subject}, ${mine.length} items`}),
@@ -66,9 +66,9 @@ const pages={
         const items=await all('items'), logs=await all('logs');
         await tx(['collections','items','logs'],'readwrite',g=>{items.filter(i=>i.cid===c.id).forEach(i=>g('items').put({...i,cid:x.id}));logs.filter(l=>l.cid===c.id).forEach(l=>g('logs').put({...l,cid:x.id}));g('collections').delete(c.id);});
         d.close();keep(null);session=null;render();})),btn('Cancel',()=>d.close()));
-      document.body.append(d);d.showModal();}):null,btn('Match',()=>{matchId=c.id;location.hash='match';}),btn('Add item',()=>edit(c.id)),btn('Rename',async()=>{const title=prompt('Collection name',c.title)?.trim();if(!title)return;const subject=prompt('Subject',c.subject)?.trim()||c.subject;await tx(['collections'],'readwrite',g=>g('collections').put({...c,title,subject}));render();}),btn('Export',async()=>{const ids=new Set(mine.map(i=>i.id));saveFile({app:'curiosity',version:2,exported:Date.now(),settings:{},collections:[c],items:mine,logs:(await all('logs')).filter(l=>ids.has(l.item))},'curiosity-collection');}),btn('Delete',async()=>{if(!confirm(`Delete “${c.title}” and its ${mine.length} items?`))return;
+      document.body.append(d);d.showModal();}):null,btn('Match',()=>{matchId=c.id;location.hash='match';}),btn('Rename',async()=>{const title=prompt('Collection name',c.title)?.trim();if(!title)return;const subject=prompt('Subject',c.subject)?.trim()||c.subject;await tx(['collections'],'readwrite',g=>g('collections').put({...c,title,subject}));render();}),btn('Export',async()=>{const ids=new Set(mine.map(i=>i.id));saveFile({app:'curiosity',version:2,exported:Date.now(),settings:{},collections:[c],items:mine,logs:(await all('logs')).filter(l=>ids.has(l.item))},'curiosity-collection');}),btn('Delete',async()=>{if(!confirm(`Delete “${c.title}” and its ${mine.length} items?`))return;
       await tx(['collections','items'],'readwrite',g=>{g('collections').delete(c.id);mine.forEach(i=>g('items').delete(i.id));});render();}))),
-    itemList(mine,i=>h('div',{className:'row'},h('span',{textContent:`${i.q} (${stage(i)})`}),btn('Edit',()=>edit(c.id,i)),btn('Remove',async()=>{if(confirm('Remove this item?')){await tx(['items'],'readwrite',g=>g('items').delete(i.id));render();}}))));}))];
+    itemList(mine,i=>h('div',{className:'item'},h('span',{textContent:`${i.q} (${stage(i)})`}),btn('Edit',()=>edit(c.id,i)),btn('Remove',async()=>{if(confirm('Remove this item?')){await tx(['items'],'readwrite',g=>g('items').delete(i.id));render();}}))));}))];
  },
  async import(){
   const box=h('textarea',{rows:12,ariaLabel:'Study text',placeholder:'TITLE: Basic Electronics\nSUBJECT: Mechatronics\n---\nTYPE: QA\nQ: What is a resistor?\nA: A component that opposes current.'});

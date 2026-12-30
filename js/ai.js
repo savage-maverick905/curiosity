@@ -112,6 +112,11 @@ export async function aiPage(){
     go.disabled=false;bar.hidden=true;show();
   }});
   show();
+  caches.open('shared-files').then(async c=>{
+    const keys=await c.keys();if(!keys.length)return;const dt=new DataTransfer();
+    for(const k of keys){const r=await c.match(k);dt.items.add(new File([await r.blob()],decodeURIComponent(r.headers.get('x-name')),{type:'application/pdf'}));}
+    file.files=dt.files;file.onchange();status.textContent='Shared files are ready. Tap Generate questions.';await caches.delete('shared-files');
+  }).catch(()=>{});
   return [head,el('section',{className:'panel'},el('label',{className:'drop pick'},icon('import'),name,el('small',{className:'dim',textContent:'Text-based PDFs only'}),file),el('p',{textContent:'How many questions?'}),chips,go,bar,status,el('p',{className:'dim',textContent:'Text from your PDF is sent to Groq. Long files are sampled from across the document.'})),list];
 }
 export function aiSettings(){

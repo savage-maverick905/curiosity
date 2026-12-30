@@ -1,4 +1,5 @@
 import {aiSettings} from './ai.js';
+import {endChat} from './roxanne.js';
 import {group,sections} from './ui.js';
 import {KEYS,STORES,validate} from './backup.js';
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d;}catch{return d;}};
@@ -74,8 +75,25 @@ export function settingsPages({h,btn,tx,all,render,config}){
         section('Backup'),h('p',{textContent:'Data lives only in this browser and is not encrypted. Clearing site data erases it. '+(last?'Last export: '+new Date(last).toLocaleDateString():'No export yet.')}),btn('Export backup',download,'go'),h('p',{textContent:'Restore from a file:'}),restorePicker(),
         section('Data'),est?h('p',{textContent:`Using about ${((est.usage||0)/1e6).toFixed(1)} MB.`}):null,
         h('div',{className:'row'},btn('Remove sample',removeSample),btn('Delete review history',async()=>{if(confirm('Delete all review history? Items and schedules stay. This cannot be undone.')){await tx(['logs'],'readwrite',g=>g('logs').clear());render();}}),
-          btn('Reset everything',async()=>{if(prompt('This deletes all data and settings. Type RESET to confirm.')!=='RESET')return;await tx(STORES,'readwrite',g=>STORES.forEach(n=>g(n).clear()));localStorage.removeItem('curiosityGroqKey');[...KEYS,'curiositySession','curiosityLastBackup','curiosityRange'].forEach(k=>localStorage.removeItem(k));applyPrefs();location.hash='home';})),
+          btn('Reset…',()=>resetSheet(btn))),
         aiSettings(),section('About'),installer?btn('Install app',async()=>{await installer.prompt();installer=null;render();}):h('p',{textContent:'To install, use your browser menu: Install app or Add to Home screen.'}),h('p',{className:'dim',textContent:'Curiosity. No account, telemetry or remote AI. Everything runs on this device.'})]));
     }
   };
+}
+
+function resetSheet(btn){
+  const parts=[['study','Courses, questions and history',true],['logs','Review history only',false],['prefs','Settings and preferences',false],['chat','Roxanne chat',false],['key','Groq API key and model',false]];
+  const boxes={}, el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e;};
+  const d=el('dialog',{className:'sheet',onclose:()=>d.remove()},el('h2',{textContent:'What should be deleted?'}),
+    ...parts.map(([k,t,on])=>el('label',{className:'pickrow'},boxes[k]=el('input',{type:'checkbox',checked:on}),' '+t)),
+    el('div',{className:'row'},btn('Delete selected',async()=>{
+      const on=k=>boxes[k].checked;if(!parts.some(([k])=>on(k))||!confirm('Delete the selected data? This cannot be undone.'))return;
+      const stores=on('study')?STORES:on('logs')?['logs']:[];
+      if(stores.length){await tx(stores,'readwrite',g=>stores.forEach(n=>g(n).clear()));localStorage.removeItem('curiositySession');}
+      if(on('prefs'))[...KEYS,'curiosityLastBackup','curiosityRange'].forEach(k=>localStorage.removeItem(k));
+      if(on('chat'))endChat();
+      if(on('key'))['curiosityGroqKey','curiosityGroqModel'].forEach(k=>localStorage.removeItem(k));
+      d.close();applyPrefs();location.hash='home';
+    }),btn('Cancel',()=>d.close())));
+  document.body.append(d);d.showModal();
 }
