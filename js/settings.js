@@ -3,10 +3,10 @@ import {group,sections} from './ui.js';
 import {KEYS,STORES,validate} from './backup.js';
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d;}catch{return d;}};
 const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch{}};
-export const prefs=()=>({accent:'#00adef',theme:'dark',font:16,motion:false,compact:false,shortcuts:true,hints:true,...read('curiosityPrefs',{})});
+export const prefs=()=>({accent:'#00adef',theme:'dark',style:'modern',illustrations:true,font:16,motion:false,compact:false,shortcuts:true,hints:true,...read('curiosityPrefs',{})});
 export function applyPrefs(){
   const p=prefs(), r=document.documentElement;
-  r.dataset.theme=p.theme; r.style.setProperty('--blue',/^#[0-9a-f]{6}$/i.test(p.accent)?p.accent:'#00adef'); r.style.fontSize=p.font+'px'; r.classList.toggle('calm',p.motion); r.classList.toggle('compact',p.compact);
+  r.dataset.theme=p.theme; r.dataset.style=p.style; r.style.setProperty('--blue',/^#[0-9a-f]{6}$/i.test(p.accent)?p.accent:'#00adef'); r.style.fontSize=p.font+'px'; r.classList.toggle('calm',p.motion); r.classList.toggle('compact',p.compact);
 }
 export function saveFile(d,name){
   const url=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));
@@ -66,8 +66,9 @@ export function settingsPages({h,btn,tx,all,render,config}){
       const p=prefs(), section=t=>h('h2',{textContent:t});
       return sections(group([h('h1',{textContent:'Settings'}),section('Appearance'),
         select(p.theme,[['dark','Dark'],['light','Light'],['system','System']],v=>pref('theme',v),'Theme'),
+        select(p.style,[['modern','Modern'],['2010s','2010s']],v=>pref('style',v),'Style'),
         select(p.accent,[['#00adef','Blue'],['#ed6627','Orange'],['#35c48b','Green'],['#b794f6','Purple']],v=>pref('accent',v),'Accent colour'),
-        select(p.font,[[14,'Small'],[16,'Default'],[19,'Large']],v=>pref('font',+v),'Text size'),check('motion','Reduce motion'),check('compact','Compact layout'),
+        select(p.font,[[14,'Small'],[16,'Default'],[19,'Large']],v=>pref('font',+v),'Text size'),check('illustrations','6D illustrations'),check('motion','Reduce motion'),check('compact','Compact layout'),
         section('Study'),check('shortcuts','Keyboard shortcuts'),check('hints','Show hints'),number('goal','Daily goal',1),number('batch','Batch size',1),number('newLimit','New items per day',0),number('minutes','Time limit (min, 0 = off)',0),
         section('Memory'),number('forgotMin','First Forgot interval (minutes)',1),number('hardMin','First Hard interval (minutes)',1),number('goodDays','First Good interval (days)',1),number('easyDays','First Easy interval (days)',1),number('sessions','Sessions to master',2),number('delayed','Delayed recalls to master',1),number('days','Mastery interval (days)',1),number('weakCount','Weak after this many Forgot/Hard',1),number('weakWindow','within this many recent ratings',1),
         section('Backup'),h('p',{textContent:'Data lives only in this browser and is not encrypted. Clearing site data erases it. '+(last?'Last export: '+new Date(last).toLocaleDateString():'No export yet.')}),btn('Export backup',download,'go'),h('p',{textContent:'Restore from a file:'}),restorePicker(),

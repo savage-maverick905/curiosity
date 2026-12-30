@@ -1,5 +1,6 @@
 import {all,tx} from './db.js';
 import {icon} from './ui.js';
+import {openRoxanne,illustrate} from './roxanne.js';
 const KEY='curiosityGroqKey', MODEL='curiosityGroqModel', API='https://api.groq.com/openai/v1';
 const get=k=>{try{return localStorage.getItem(k)||'';}catch{return '';}};
 export const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k.flat().filter(x=>x!=null));return e;};
@@ -19,11 +20,22 @@ export async function chat(system,user,say){
   const d=await call('/chat/completions',{model:get(MODEL)||'openai/gpt-oss-120b',reasoning_effort:'low',response_format:{type:'json_object'},max_completion_tokens:5000,messages:[{role:'system',content:system},{role:'user',content:user}]},say);
   return d.choices?.[0]?.message?.content;
 }
+export async function talk(messages){
+  if(!hasKey())throw new Error('Add a Groq key in Settings to chat with Roxanne.');
+  const d=await call('/chat/completions',{model:get(MODEL)||'openai/gpt-oss-120b',reasoning_effort:'low',max_completion_tokens:2000,messages});
+  return d.choices?.[0]?.message?.content;
+}
 export function explain(a,opts,why,whyNot){
   if(!why&&!whyNot)return null;
   return el('div',{className:'explain'},why?el('p',{},el('b',{textContent:`Why “${a}”: `}),why):null,opts.filter(o=>o!==a&&whyNot?.[o]).map(o=>el('p',{},el('b',{textContent:`Not “${o}”: `}),whyNot[o])));
 }
 export function tutor(x,save){
+  const stage=el('div'), note=el('p',{className:'dim',ariaLive:'polite'});
+  const show=el('button',{textContent:'Illustrate in 6D',onclick:async()=>{show.disabled=true;note.textContent='Drawing…';
+    try{await illustrate(x,stage,save);note.textContent='';}catch(e){note.textContent=e.message;}show.disabled=false;}});
+  return el('div',{},why(x,save),el('div',{className:'row'},el('button',{textContent:'Ask Roxanne',onclick:()=>openRoxanne({question:x.q,answer:x.a,myAnswer:x.got,explanation:x.why})}),JSON.parse(get('curiosityPrefs')||'{}').illustrations===false?null:show),note,stage);
+}
+function why(x,save){
   const box=el('div'), wrong=x.got!=null&&x.got!==x.a;
   const draw=()=>box.replaceChildren(...[explain(x.a,x.opts,x.why,x.whyNot)].filter(Boolean));
   draw();
@@ -36,7 +48,7 @@ export function tutor(x,save){
   return box;
 }
 export function explainItem(it,opts,got){
-  return tutor({q:it.q,a:it.a,opts,got,why:it.ai.why,whyNot:it.ai.whyNot},x=>{it.ai.why=x.why;it.ai.whyNot=x.whyNot;return tx(['items'],'readwrite',g=>g('items').put(it));});
+  return tutor({q:it.q,a:it.a,opts,got,why:it.ai.why,whyNot:it.ai.whyNot,six:it.ai.six},x=>{it.ai.six=x.six;it.ai.why=x.why;it.ai.whyNot=x.whyNot;return tx(['items'],'readwrite',g=>g('items').put(it));});
 }
 async function read(file){
   const pdf=await import('../vendor/pdf.js');

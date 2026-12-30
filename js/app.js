@@ -1,6 +1,7 @@
 import {examPage} from './exam.js';
 import {cardsPage,curve} from './cards.js';
 import {aiPage,aiSettings,shuffle,explainItem,tutor} from './ai.js';
+import {openRoxanne,endChat} from './roxanne.js';
 import {icon,shell} from './ui.js';
 import {insights,streak} from './insights.js';
 import {schedule,parse} from './core.js';
@@ -96,7 +97,7 @@ const pages={
   session.sid??=Date.now();
   const store=()=>keep(session.queue.length?{only,mode:session.mode,sid:session.sid,n:session.n,ids:session.queue.map(i=>i.id)}:null);store();
   const it=session.queue[0];
-  if(!it){const t=config().minutes&&!only&&items.some(i=>i.reps&&i.due<=Date.now());return [h('h1',{textContent:session.n?'Session complete':t?'Daily time limit reached':'Nothing due'}),t?h('p',{textContent:'Some reviews are still due. Raise the limit in Settings to continue today.'}):null,h('p',{textContent:`${session.n} ratings recorded.`}),btn('Back home',()=>{session=null;only=null;location.hash='home';},'go')];}
+  if(!it){const t=config().minutes&&!only&&items.some(i=>i.reps&&i.due<=Date.now());return [h('h1',{textContent:session.n?'Session complete':t?'Daily time limit reached':'Nothing due'}),t?h('p',{textContent:'Some reviews are still due. Raise the limit in Settings to continue today.'}):null,h('p',{textContent:`${session.n} ratings recorded.`}),btn('Back home',()=>{endChat();session=null;only=null;location.hash='home';},'go')];}
   const col=(await all('collections')).find(c=>c.id===it.cid);
   const input=answerInput(h,btn,it), shown=Date.now(), hiddenBefore=away;
   let hinted=false, rated=false;
@@ -170,8 +171,9 @@ async function render(){
  catch(e){if(mine===latest)view.textContent='Could not load your data: '+e.message;}
 }
 applyPrefs();shell();
+document.body.append(h('button',{className:'fab',textContent:'Ask Roxanne',onclick:()=>openRoxanne()}));
 addEventListener('hashchange',render);
-addEventListener('keydown',e=>{if(!prefs().shortcuts||location.hash!=='#study'||e.target.matches('input,textarea,select')||(e.key===' '&&e.target.matches('button,summary')))return;
+addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||!prefs().shortcuts||location.hash!=='#study'||e.target.matches('input,textarea,select')||(e.key===' '&&e.target.matches('button,summary')))return;
  if(e.key==='h'){const d=view.querySelector('details');if(d)d.open=!d.open;return;}
  if(e.key==='Escape'){location.hash='home';return;}
  const b=[...view.querySelectorAll('button')].find(b=>!b.closest('[hidden]')&&!b.hidden&&(e.key===' '?b.textContent==='Reveal answer':b.textContent.startsWith(e.key+' ')));
